@@ -1,0 +1,550 @@
+<title>六阶阅读计划</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+/* Layout: one 860px column. Masthead with four plain figures, a sticky tab bar, then six stages as ruled sections whose book rows expand in place. */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#16202B; --muted:#586574; --line:#D8DEE6;
+  --accent:#1D5B8C; --accent-ink:#FFFFFF; --accent-soft:#E2EDF6;
+  --done:#2C7A58; --doing:#A8691A; --warn:#B3423A;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1620; --surface:#16202B; --ink:#E7EDF3; --muted:#93A1B0; --line:#263443;
+  --accent:#6BB0E3; --accent-ink:#0F1620; --accent-soft:#1B2D3F;
+  --done:#5BBF94; --doing:#E0A94A; --warn:#E27D72; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1620; --surface:#16202B; --ink:#E7EDF3; --muted:#93A1B0; --line:#263443;
+  --accent:#6BB0E3; --accent-ink:#0F1620; --accent-soft:#1B2D3F;
+  --done:#5BBF94; --doing:#E0A94A; --warn:#E27D72; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;
+  padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);margin:0;text-wrap:balance;line-height:1.3}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.mast{padding-top:32px}
+.mast h1{font-size:30px;font-weight:700;letter-spacing:.02em}
+.mast .sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig{padding:14px 16px 14px 0;min-width:0}
+.fig+.fig{padding-left:16px;border-left:1px solid var(--line)}
+.fig .k{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.fig .v{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.3;margin-top:2px}
+.fig .d{font-size:12.5px;color:var(--muted)}
+.ahead{color:var(--done)} .behind{color:var(--warn)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.now{margin:16px 0 0;color:var(--muted)}
+.now b{color:var(--ink);font-weight:500}
+.notice{margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:13px;color:var(--muted)}
+.notice.bad{border-color:var(--warn);color:var(--warn)}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+
+.settings{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:20px 0 4px;font-size:13px;color:var(--muted)}
+.settings label{display:flex;gap:8px;align-items:center}
+input[type=text],input[type=url],input[type=number],input[type=date],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-width:0}
+textarea{width:100%;resize:vertical}
+.settings input{width:9.5em}
+.settings input[type=number]{width:5.5em}
+
+.stage{margin-top:28px;border-top:1px solid var(--ink)}
+.stage-h{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;align-items:baseline;background:none;border:0;text-align:left;padding:14px 0 6px}
+.stage-h .no{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--accent);line-height:1}
+.stage-h h2{font-size:20px;font-weight:700}
+.stage-h h2 small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:13px;margin-left:8px;letter-spacing:.04em}
+.stage-h .cnt{font-size:13px;color:var(--muted);white-space:nowrap}
+.stage-meta{margin:0 0 0 calc(34px * .62 + 14px + 8px);font-size:13px;color:var(--muted)}
+.stage-body{padding:8px 0 4px}
+.stage-body p{margin:8px 0;max-width:68ch}
+.stage-body .lbl{font-size:12px;letter-spacing:.06em;color:var(--muted);display:block}
+.checks{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px;font-size:14px}
+.checks label{display:flex;gap:8px;align-items:flex-start}
+.checks input{margin-top:5px}
+
+.books{list-style:none;margin:12px 0 0;padding:0}
+.book{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0}
+.st{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:var(--surface);padding:0;display:grid;place-items:center;font-size:13px;line-height:1;color:var(--accent-ink)}
+.st.reading{border-color:var(--doing);background:conic-gradient(var(--doing) 0 50%,var(--surface) 50% 100%)}
+.st.done{border-color:var(--done);background:var(--done)}
+.bk-title{background:none;border:0;padding:0;text-align:left;font-weight:500;font-size:15.5px;display:block;max-width:100%}
+.bk-title:hover{color:var(--accent)}
+.bk-sub{font-size:13px;color:var(--muted)}
+.bk-info{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+.bk-info a{color:var(--accent)}
+.bk-meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;color:var(--muted)}
+.chip.en{border-color:var(--accent);color:var(--accent)}
+.book.is-done .bk-title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.panel{margin:0 0 14px 40px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:grid;gap:12px}
+.tip{margin:0;color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid .full{grid-column:1/-1}
+.f{display:grid;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.f input,.f select,.f textarea{font-size:14px;color:var(--ink);width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 12px;font-size:13.5px;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{color:var(--accent-ink);opacity:.9}
+.btn.danger:hover{border-color:var(--warn);color:var(--warn)}
+
+.sec{margin-top:32px}
+.sec h2{font-size:19px;margin-bottom:8px}
+.sec p,.sec li{max-width:68ch}
+.sec ul,.sec ol{padding-left:1.3em;margin:8px 0}
+.sec li{margin:4px 0}
+.table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.table td,.table th{border-top:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
+.table th{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+.small{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.seg button{background:var(--surface);border:0;padding:5px 14px;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.all-t{font-size:13.5px;min-width:720px}
+.all-t td.info{color:var(--muted);font-size:12.5px;min-width:15em;overflow-wrap:anywhere}
+.all-t .lk{background:none;border:0;padding:0;text-align:left;font-weight:500;font-size:14px}
+.all-t .lk:hover{color:var(--accent)}
+.gh{font-size:16px;margin:26px 0 2px}
+.gh small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+
+.chart{display:flex;align-items:flex-end;gap:6px;height:140px;position:relative;margin:12px 0 4px;border-bottom:1px solid var(--line)}
+.col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;position:relative}
+.col i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px}
+.col span{position:absolute;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);bottom:calc(var(--h) + 2px)}
+.goal{position:absolute;left:0;right:0;border-top:1px dashed var(--muted);pointer-events:none}
+.goal em{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;color:var(--muted)}
+.xl{display:flex;gap:6px;font-size:11px;color:var(--muted)}
+.xl span{flex:1;text-align:center;min-width:0}
+.logrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto auto;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.logform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.logform .wide{grid-column:span 2}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+@media (max-width:640px){
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig:nth-child(3){padding-left:0;border-left:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--line)}
+  .row{grid-template-columns:28px minmax(0,1fr)}
+  .bk-meta{grid-column:2;flex-wrap:wrap;white-space:normal}
+  .panel{margin-left:0}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stage-meta{margin-left:0}
+  .stage-h{grid-template-columns:auto minmax(0,1fr)}
+  .stage-h .cnt{grid-column:2}
+  .logform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .logrow{grid-template-columns:7em minmax(0,1fr) auto}
+  .logrow .nt{grid-column:2/-1}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="base">[{"title": "荷马史诗·伊利亚特", "author": "荷马 [古希腊]", "info": "罗念生、王焕生 译 · 人民文学出版社, 2015 · 9787020104420 · Ἰλιάς", "link": "https://book.douban.com/subject/25897683/", "id": "b01", "n": 1, "stage": 3, "order": 1, "hours": 20, "mode": "zh", "tip": ""}, {"title": "荷马史诗·奥德赛", "author": "荷马 [古希腊]", "info": "王焕生 译 · 人民文学出版社, 2015 · 9787020102792 · Ὀδύσσεια", "link": "https://book.douban.com/subject/25837854/", "id": "b02", "n": 2, "stage": 3, "order": 4, "hours": 16, "mode": "zh", "tip": ""}, {"title": "If Not, Winter: Fragments of Sappho", "author": "萨福 [古希腊]", "info": "Anne Carson 译 · Vintage, 2003 · 9780375724510 · 课程所用英文版", "link": "https://book.douban.com/subject/1441880/", "id": "b03", "n": 3, "stage": 3, "order": 6, "hours": 4, "mode": "en", "tip": "英文诗：每次读 5–10 页，先读正文，再看注释。"}, {"title": "奥瑞斯提亚", "author": "埃斯库罗斯 [古希腊]", "info": "陈中梅 译 · 上海译文出版社, 2024 · 9787532796939 · The Oresteia", "link": "https://book.douban.com/subject/37049520/", "id": "b04", "n": 4, "stage": 3, "order": 2, "hours": 5, "mode": "zh", "tip": ""}, {"title": "會飲篇", "author": "柏拉图 [古希腊]", "info": "王晓朝 译 · 左岸文化（台北，繁体）, 2007 · 9789867174758 · Συμπόσιον", "link": "https://book.douban.com/subject/2123398/", "id": "b05", "n": 5, "stage": 3, "order": 3, "hours": 3, "mode": "zh", "tip": ""}, {"title": "埃涅阿斯纪", "author": "维吉尔 [古罗马]", "info": "杨周翰 译 · 译林出版社, 1999 · 9787805679297 · Aeneis", "link": "https://book.douban.com/subject/1277376/", "id": "b06", "n": 6, "stage": 3, "order": 7, "hours": 14, "mode": "zh", "tip": ""}, {"title": "金驴记", "author": "阿普列乌斯 [古罗马]", "info": "刘黎亭 译 · 译林出版社, 2012 · 9787544726221 · Metamorphoses", "link": "https://book.douban.com/subject/10522842/", "id": "b07", "n": 7, "stage": 3, "order": 9, "hours": 8, "mode": "zh", "tip": ""}, {"title": "忏悔录", "author": "奥古斯丁 [古罗马]", "info": "周士良 译 · 商务印书馆, 2009 · 9787100060455 · Confessiones", "link": "https://book.douban.com/subject/4936472/", "id": "b08", "n": 8, "stage": 4, "order": 0, "hours": 14, "mode": "zh", "tip": ""}, {"title": "Medieval Lays and Legends of Marie de France", "author": "玛丽·德·法兰西 [法]", "info": "Eugene Mason 译 · 2003 · 9780486431376 · (非课程所用的 Penguin/Burgess & Busby 版，豆瓣上未找到该版；仅作近似)", "link": "https://book.douban.com/subject/4630018/", "id": "b09", "n": 9, "stage": 4, "order": 6, "hours": 6, "mode": "en", "tip": "英文：故事体，每次读一篇。"}, {"title": "神曲·地狱篇", "author": "但丁 [意]", "info": "田德望 译 · 人民文学出版社, 1997 · 9787020014262 · Divina Commedia: Inferno", "link": "https://book.douban.com/subject/1092442/", "id": "b10", "n": 10, "stage": 4, "order": 1, "hours": 8, "mode": "zh", "tip": ""}, {"title": "蒙田随笔全集（全三卷）", "author": "蒙田 [法]", "info": "马振骋 译 · 上海书店出版社, 2009 · 9787806789971 · Les Essais", "link": "https://book.douban.com/subject/3616565/", "id": "b11", "n": 11, "stage": 4, "order": 7, "hours": 15, "mode": "zh", "tip": "选读：课程只用部分篇章。每次读 1–2 篇即可，不必读完全集。"}, {"title": "奥赛罗", "author": "莎士比亚 [英]", "info": "朱生豪 译 · 译林出版社, 2013 · 9787544744560 · Othello", "link": "https://book.douban.com/subject/25726725/", "id": "b12", "n": 12, "stage": 4, "order": 8, "hours": 4, "mode": "zh", "tip": ""}, {"title": "堂吉诃德（共两册）", "author": "塞万提斯 [西]", "info": "杨绛 译 · 人民文学出版社, 1978 · 9787020016907", "link": "https://book.douban.com/subject/1205073/", "id": "b13", "n": 13, "stage": 4, "order": 9, "hours": 25, "mode": "zh", "tip": "选读：先读上册前半，读得顺手再往后。"}, {"title": "傲慢与偏见", "author": "简·奥斯丁 [英]", "info": "孙致礼 译 · 译林出版社, 2016 · 9787544761697 · Pride and Prejudice", "link": "https://book.douban.com/subject/26904471/", "id": "b14", "n": 14, "stage": 2, "order": 1, "hours": 14, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "The Posthumous Memoirs of Brás Cubas", "author": "马查多·德·阿西斯 [巴西]", "info": "Flora Thomson-DeVeaux 译（页面仅在作者简介中注明译者） · Penguin Classics, 2020 · 9780143135036 · Memórias Póstumas de Brás Cubas · 课程所用英文版", "link": "https://book.douban.com/subject/35778285/", "id": "b15", "n": 15, "stage": 6, "order": 1, "hours": 10, "mode": "en", "tip": "英文：章节很短，适合每次读 8–10 章。"}, {"title": "罪与罚", "author": "陀思妥耶夫斯基 [俄]", "info": "岳麟 译 · 上海译文出版社, 2015 · 9787532763702 · Преступление и наказание · (课程用 Pevear & Volokhonsky 译本)", "link": "https://book.douban.com/subject/25887912/", "id": "b16", "n": 16, "stage": 5, "order": 7, "hours": 24, "mode": "zh", "tip": ""}, {"title": "变形记", "author": "卡夫卡 [奥]", "info": "叶廷芳、赵登荣 译 · 浙江文艺出版社, 2003 · 9787533917067 · Die Verwandlung", "link": "https://book.douban.com/subject/1213546/", "id": "b17", "n": 17, "stage": 1, "order": 1, "hours": 3, "mode": "zh", "tip": ""}, {"title": "到灯塔去", "author": "弗吉尼亚·伍尔夫 [英]", "info": "瞿世镜 译 · 上海译文出版社, 2009 · 9787532746323 · To the Lighthouse", "link": "https://book.douban.com/subject/3402999/", "id": "b18", "n": 18, "stage": 5, "order": 8, "hours": 8, "mode": "zh", "tip": ""}, {"title": "还乡笔记", "author": "艾梅·塞泽尔 [法属马提尼克]", "info": "施雪莹 译 · 人民文学出版社, 2024 · 9787020183005 · Cahier d'un retour au pays natal", "link": "https://book.douban.com/subject/36612509/", "id": "b19", "n": 19, "stage": 2, "order": 6, "hours": 2, "mode": "zh", "tip": ""}, {"title": "所罗门之歌", "author": "托妮·莫里森 [美]", "info": "胡允桓 译 · 南海出版公司, 2009 · 9787544244565 · Song of Solomon", "link": "https://book.douban.com/subject/4145402/", "id": "b20", "n": 20, "stage": 6, "order": 0, "hours": 12, "mode": "zh", "tip": ""}, {"title": "Citizen: An American Lyric", "author": "克劳迪娅·兰金 [美]", "info": "Graywolf Press, 2014 · 9781555976903 · 课程所用英文版", "link": "https://book.douban.com/subject/26281280/", "id": "b21", "n": 21, "stage": 2, "order": 10, "hours": 3, "mode": "en", "tip": "英文诗体散文：篇幅短，但需要慢读、重读。"}, {"title": "Commons", "author": "Myung Mi Kim [美]", "info": "University of California Press, 2002 · 9780520231443", "link": "https://book.douban.com/subject/2951587/", "id": "b22", "n": 22, "stage": 6, "order": 2, "hours": 4, "mode": "en", "tip": "英文诗：慢读，每次一两首。"}, {"title": "理想国", "author": "柏拉图 [古希腊]", "info": "郭斌和、张竹明 译 · 商务印书馆, 1986 · 9787100017565 · Πολιτεία", "link": "https://book.douban.com/subject/1004821/", "id": "b23", "n": 23, "stage": 3, "order": 0, "hours": 16, "mode": "zh", "tip": ""}, {"title": "尼各马可伦理学", "author": "亚里士多德 [古希腊]", "info": "廖申白 译 · 商务印书馆, 2003 · 9787100035750 · Ἠθικὰ Νικομάχεια", "link": "https://book.douban.com/subject/1051943/", "id": "b24", "n": 24, "stage": 3, "order": 5, "hours": 10, "mode": "zh", "tip": ""}, {"title": "政治学", "author": "亚里士多德 [古希腊]", "info": "吴寿彭 译 · 商务印书馆, 1997 · 9787100022682 · Πολιτικά", "link": "https://book.douban.com/subject/1160320/", "id": "b25", "n": 25, "stage": 3, "order": 8, "hours": 12, "mode": "zh", "tip": ""}, {"title": "上帝之城：驳异教徒", "author": "奥古斯丁 [古罗马]", "info": "吴飞 译 · 上海三联书店, 2022 · 9787542672230 · De Civitate Dei Contra Paganos", "link": "https://book.douban.com/subject/35221707/", "id": "b26", "n": 26, "stage": 4, "order": 2, "hours": 12, "mode": "zh", "tip": "选读：课程只用选段，重点读关于“两个城”的章节。"}, {"title": "古兰经", "author": "马坚 译", "info": "中国社会科学出版社, 2003 · 9787500406778 · القرآن الكريم · (课程用 Abdel Haleem 英译本)", "link": "https://book.douban.com/subject/1400697/", "id": "b27", "n": 27, "stage": 4, "order": 4, "hours": 8, "mode": "zh", "tip": "选读：课程用 Abdel Haleem 英译本的选段，中文版仅作参照。"}, {"title": "阿奎那政治著作选", "author": "托马斯·阿奎那 [意]", "info": "马清槐 译 · 商务印书馆, 1963 · 9787100011693 · (课程用 Hackett 选本，此为中文近似选本)", "link": "https://book.douban.com/subject/1890256/", "id": "b28", "n": 28, "stage": 4, "order": 3, "hours": 8, "mode": "zh", "tip": "此为近似选本，按需选读。"}, {"title": "论政治体", "author": "克里斯蒂娜·德·皮桑 [法]", "info": "译者未注明 · 中国政法大学出版社, 2003 · 9787562023425 · The Book of the Body Politic", "link": "https://book.douban.com/subject/1661126/", "id": "b29", "n": 29, "stage": 4, "order": 5, "hours": 5, "mode": "zh", "tip": ""}, {"title": "君主论", "author": "马基雅维利 [意]", "info": "潘汉典 译 · 商务印书馆, 2005 · 9787100016483 · Il Principe", "link": "https://book.douban.com/subject/1060774/", "id": "b30", "n": 30, "stage": 1, "order": 3, "hours": 4, "mode": "zh", "tip": ""}, {"title": "谈谈方法", "author": "笛卡尔 [法]", "info": "王太庆 译 · 商务印书馆, 2000 · 9787100030908 · Discours de la Méthode", "link": "https://book.douban.com/subject/1071023/", "id": "b31", "n": 31, "stage": 1, "order": 5, "hours": 2, "mode": "zh", "tip": ""}, {"title": "利维坦", "author": "霍布斯 [英]", "info": "黎思复、黎廷弼 译 · 商务印书馆, 1985 · 9787100017510 · Leviathan", "link": "https://book.douban.com/subject/1468426/", "id": "b32", "n": 32, "stage": 4, "order": 10, "hours": 20, "mode": "zh", "tip": "重点读第一、二部分（人性与国家的建立）。"}, {"title": "政府论（下篇）", "author": "洛克 [英]", "info": "叶启芳、瞿菊农 译 · 商务印书馆, 1964 · 9787100016841 · The Second Treatise of Government", "link": "https://book.douban.com/subject/1454687/", "id": "b33", "n": 33, "stage": 4, "order": 11, "hours": 6, "mode": "zh", "tip": ""}, {"title": "论人类不平等的起源和基础", "author": "卢梭 [法]", "info": "李常山 译 · 商务印书馆, 1997 · 9787100017527 · Discours sur l'origine et les fondements de l'inégalité parmi les hommes", "link": "https://book.douban.com/subject/1657455/", "id": "b34", "n": 34, "stage": 2, "order": 7, "hours": 4, "mode": "zh", "tip": ""}, {"title": "社会契约论", "author": "卢梭 [法]", "info": "何兆武 译 · 商务印书馆, 1980 · 9787100004923 · Du Contrat Social", "link": "https://book.douban.com/subject/1061761/", "id": "b35", "n": 35, "stage": 2, "order": 4, "hours": 5, "mode": "zh", "tip": ""}, {"title": "国富论（上下）", "author": "亚当·斯密 [英]", "info": "郭大力、王亚南 译 · 上海三联书店, 2009 · 9787542630018", "link": "https://book.douban.com/subject/3605495/", "id": "b36", "n": 36, "stage": 5, "order": 0, "hours": 18, "mode": "zh", "tip": "选读：分工、市场与价格相关章节。"}, {"title": "道德形而上学奠基", "author": "康德 [德]", "info": "杨云飞 译（邓晓芒校） · 人民出版社, 2013 · 9787010123561 · Grundlegung zur Metaphysik der Sitten", "link": "https://book.douban.com/subject/25716162/", "id": "b37", "n": 37, "stage": 5, "order": 1, "hours": 4, "mode": "zh", "tip": ""}, {"title": "道德与立法原理导论", "author": "边沁 [英]", "info": "时殷弘 译 · 商务印书馆, 2005 · 9787100042994 · The Principles of Morals and Legislation", "link": "https://book.douban.com/subject/1427471/", "id": "b38", "n": 38, "stage": 5, "order": 2, "hours": 8, "mode": "zh", "tip": ""}, {"title": "常识", "author": "托马斯·潘恩 [美]", "info": "何实 译 · 华夏出版社, 2004 · 9787508032900 · Common Sense", "link": "https://book.douban.com/subject/1027030/", "id": "b39", "n": 39, "stage": 2, "order": 3, "hours": 2, "mode": "zh", "tip": ""}, {"title": "女权辩护", "author": "玛丽·沃斯通克拉夫特 [英]", "info": "王瑛 译 · 中央编译出版社, 2006 · 9787801097941 · A Vindication of the Rights of Woman", "link": "https://book.douban.com/subject/1915908/", "id": "b40", "n": 40, "stage": 5, "order": 3, "hours": 8, "mode": "zh", "tip": ""}, {"title": "论美国的民主", "author": "托克维尔 [法]", "info": "董果良 译 · 商务印书馆, 1989 · 9787100011105 · De la démocratie en Amérique", "link": "https://book.douban.com/subject/1041385/", "id": "b41", "n": 41, "stage": 5, "order": 4, "hours": 20, "mode": "zh", "tip": "选读：民主与平等、多数的暴政等章节。"}, {"title": "论自由", "author": "约翰·密尔 [英]", "info": "许宝骙 译 · 商务印书馆, 2005 · 9787100020275 · On Liberty", "link": "https://book.douban.com/subject/1400195/", "id": "b42", "n": 42, "stage": 2, "order": 8, "hours": 5, "mode": "zh", "tip": ""}, {"title": "马克思恩格斯选集（第一卷）", "author": "马克思、恩格斯", "info": "中共中央编译局 编译 · 人民出版社, 1995 · 9787010019437 · (课程用 Norton《Marx-Engels Reader》，此为中文近似选本)", "link": "https://book.douban.com/subject/1288402/", "id": "b43", "n": 43, "stage": 5, "order": 5, "hours": 12, "mode": "zh", "tip": "选读：先读《共产党宣言》等短篇，其余按课程选篇。"}, {"title": "人类的由来（全两册）", "author": "达尔文 [英]", "info": "潘光旦、胡寿文 译 · 商务印书馆, 1983–84 · 9787100023948 · The Descent of Man, and Selection in Relation to Sex", "link": "https://book.douban.com/subject/1011561/", "id": "b44", "n": 44, "stage": 5, "order": 6, "hours": 18, "mode": "zh", "tip": "选读：不必通读两册。"}, {"title": "论道德的谱系", "author": "尼采 [德]", "info": "赵千帆 译（孙周兴校） · 商务印书馆, 2018 · 9787100168038 · Zur Genealogie der Moral", "link": "https://book.douban.com/subject/30376531/", "id": "b45", "n": 45, "stage": 6, "order": 5, "hours": 5, "mode": "zh", "tip": ""}, {"title": "黑人的灵魂", "author": "杜波依斯 [美]", "info": "维群 译 · 人民文学出版社, 1959 · (无 ISBN，旧统一书号；老译本)", "link": "https://book.douban.com/subject/4853340/", "id": "b46", "n": 46, "stage": 6, "order": 3, "hours": 5, "mode": "zh", "tip": ""}, {"title": "Annihilation of Caste: The Annotated Critical Edition", "author": "安贝德卡尔 [印]", "info": "Verso, 2014 · 9781781688311 · 课程所用英文版", "link": "https://book.douban.com/subject/26266037/", "id": "b47", "n": 47, "stage": 6, "order": 4, "hours": 12, "mode": "en", "tip": "英文：正文与长篇导读可分开读，先读 Ambedkar 的正文。"}, {"title": "全世界受苦的人", "author": "弗朗兹·法农 [法属马提尼克]", "info": "万冰 译 · 译林出版社, 2005 · 9787806578322 · Les Damnés de la terre", "link": "https://book.douban.com/subject/1326832/", "id": "b48", "n": 48, "stage": 6, "order": 6, "hours": 10, "mode": "zh", "tip": ""}, {"title": "共和的危机", "author": "汉娜·阿伦特 [美]", "info": "郑辟瑞 译 · 上海人民出版社, 2013 · 9787208106819 · Crises of the Republic", "link": "https://book.douban.com/subject/22488897/", "id": "b49", "n": 49, "stage": 6, "order": 7, "hours": 6, "mode": "zh", "tip": ""}, {"title": "规训与惩罚", "author": "米歇尔·福柯 [法]", "info": "刘北成、杨远婴 译 · 生活·读书·新知三联书店, 1999 · 9787108012869 · Surveiller et punir", "link": "https://book.douban.com/subject/1081863/", "id": "b50", "n": 50, "stage": 6, "order": 8, "hours": 16, "mode": "zh", "tip": ""}, {"title": "万物简史", "author": "比尔·布莱森 [美]", "info": "严维明、陈邕 译 · 接力出版社, 2005 · 9787806797549 · A Short History of Nearly Everything", "link": "https://book.douban.com/subject/1225983/", "id": "b51", "n": 51, "stage": 1, "order": 2, "hours": 18, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "科学究竟是什么（第三版）", "author": "艾伦·查尔默斯 [英]", "info": "鲁旭东 译 · 商务印书馆, 2007 · 9787100054157 · What Is This Thing Called Science?", "link": "https://book.douban.com/subject/2987179/", "id": "b52", "n": 52, "stage": 2, "order": 9, "hours": 8, "mode": "zh", "tip": ""}, {"title": "无知：它怎样驱动科学", "author": "斯图尔特·法尔斯坦 [美]", "info": "马百亮、施逢杰 译 · 上海辞书出版社, 2015 · 9787532643981", "link": "https://book.douban.com/subject/26575653/", "id": "b53", "n": 53, "stage": 1, "order": 4, "hours": 5, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "The Brain: A Very Short Introduction", "author": "Michael O'Shea [英]", "info": "Oxford University Press, 2006 · 9780192853929 · 英文版（豆瓣上未找到中文版）", "link": "https://book.douban.com/subject/1781942/", "id": "b54", "n": 54, "stage": 1, "order": 7, "hours": 5, "mode": "en", "tip": "第一本英文书：不逐词查词，读完一遍再回看。先读过中文版《脑中魅影》，背景知识会让它容易很多。"}, {"title": "脑中魅影", "author": "V. S. 拉马钱德兰、桑德拉·布莱克斯利 [美]", "info": "顾凡及 译 · 湖南科学技术出版社, 2018 · 9787535788290 · Phantoms in the Brain", "link": "https://book.douban.com/subject/30171324/", "id": "b55", "n": 55, "stage": 1, "order": 6, "hours": 8, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "宇宙的琴弦", "author": "布赖恩·格林 [美]", "info": "李泳 译 · 湖南科学技术出版社, 2004 · 9787535732705 · The Elegant Universe", "link": "https://book.douban.com/subject/1045119/", "id": "b56", "n": 56, "stage": 6, "order": 9, "hours": 18, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "黑洞与时间弯曲", "author": "基普·S·索恩 [美]", "info": "李泳 译 · 湖南科学技术出版社, 1999 · 9787535726957", "link": "https://book.douban.com/subject/1120886/", "id": "b57", "n": 57, "stage": 6, "order": 10, "hours": 20, "mode": "zh", "tip": ""}, {"title": "The Song of the Dodo: Island Biogeography in an Age of Extinction", "author": "David Quammen [美]", "info": "Simon & Schuster, 1997 · 9780684827124 · 英文版（课程列的是 Scribner 1996 版，此为不同版本；豆瓣上未找到中文版）", "link": "https://book.douban.com/subject/1840580/", "id": "b58", "n": 58, "stage": 6, "order": 11, "hours": 28, "mode": "en", "tip": "英文长篇，放在最后。到这时英文阅读应当已成习惯，可配有声书。"}, {"title": "不称职的英雄", "author": "大卫·奎曼 [美]", "info": "郝舒敏 译 · 广东人民出版社, 2021 · 9787218148304 · The Reluctant Mr. Darwin", "link": "https://book.douban.com/subject/35406140/", "id": "b59", "n": 59, "stage": 2, "order": 5, "hours": 6, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "鸟喙", "author": "乔纳生·威诺 [英]", "info": "王晓秦 译 · 人民邮电出版社, 2013 · 9787115309013 · The Beak of the Finch", "link": "https://book.douban.com/subject/24861516/", "id": "b60", "n": 60, "stage": 2, "order": 2, "hours": 12, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}, {"title": "为什么要相信达尔文", "author": "杰里·A·科因 [美]", "info": "叶盛 译 · 科学出版社, 2009 · 9787030257017 · Why Evolution is True", "link": "https://book.douban.com/subject/4114172/", "id": "b61", "n": 61, "stage": 2, "order": 0, "hours": 9, "mode": "en-switch", "tip": "默认改读英文原版《Why Evolution Is True》。如果觉得吃力，把语言改回“中文版”，时数会自动调整。"}, {"title": "你是怎么来的", "author": "尼尔·舒宾 [美]", "info": "李晓洁 译 · 中信出版社, 2009 · 9787508616322 · Your Inner Fish", "link": "https://book.douban.com/subject/3908844/", "id": "b62", "n": 62, "stage": 1, "order": 0, "hours": 7, "mode": "zh", "tip": "可选：改读英文原版（原名见版本信息），时数按 ×1.7 估算。"}]</script>
+<script>
+(function(){
+"use strict";
+var BOOKS = JSON.parse(document.getElementById('base').textContent);
+var EN_X = 1.7;
+var DEFAULT_START = '2026-12-07';
+var STAGES = [
+ {id:1,name:'起步',en:'Foundation',
+  goal:'建立每周固定的阅读节奏。从叙事性强的科普和短篇经典入手，先让“按时坐下来读”成为习惯。',
+  eng:'英文只读 1 本短书《The Brain: A Very Short Introduction》，安排在中文版《脑中魅影》之后，用已有的背景知识降低难度。不逐词查词。',
+  check:['第 1 周测一次英文阅读速度（读 1 页，记词数和用时）','连续 4 周达到每周 2 小时','读完英文短书后，用 5 句话复述它的主要论点']},
+ {id:2,name:'拓展',en:'Expansion',
+  goal:'加长篇幅，开始读短篇政治哲学。沿着“进化论”这条线连读几本书，让背景知识互相支撑。',
+  eng:'英文占比提到约 15%：《Why Evolution Is True》（默认已切换为英文版）和《Citizen》。',
+  check:['重测英文速度，与第 1 周对比','为每本读完的书写一页总结（中文即可）','回看书单：有没有想加入或删除的书']},
+ {id:3,name:'奠基',en:'Classical World',
+  goal:'古希腊罗马的史诗、悲剧与伦理政治。以慢读为主，史诗每次读一卷。',
+  eng:'英文量较小（《If Not, Winter》）。每周可用一个 30 分钟，英文读一段已读过的中文经典，保持手感。',
+  check:['能用自己的话讲清《理想国》的主要论证','整理一页“古典世界”人物与概念表','重测英文速度']},
+ {id:4,name:'中世纪到启蒙',en:'Medieval to Enlightenment',
+  goal:'从奥古斯丁到洛克。体量最大的几本（蒙田、堂吉诃德、上帝之城）按选读处理。',
+  eng:'《Medieval Lays and Legends of Marie de France》是英文本。《利维坦》《政府论》等公版经典有英文原著，可在选读部分改读英文，并在书页里把语言改为“改读 EN”。',
+  check:['写一页“中世纪到启蒙”的思想脉络','回顾：选读策略是否有效，要不要调整','重测英文速度']},
+ {id:5,name:'现代性',en:'Modernity',
+  goal:'国富论、民主、自由与平等、进化论的人类篇，加上两部长篇小说。',
+  eng:'在选读部分尝试英文原著。19 世纪英文句子长，建议配有声书。',
+  check:['写一页“现代性”主题关系图（自由、平等、市场、国家）','统计英文选读占比是否提高','重测英文速度']},
+ {id:6,name:'当代与前沿',en:'Contemporary & Frontiers',
+  goal:'二十世纪思想、后殖民文学，以及物理和生物前沿。',
+  eng:'本阶段有 4 本英文原版：Brás Cubas、Commons、Annihilation of Caste、The Song of the Dodo。',
+  check:['整份书单回顾：保留、删除、新增','写一篇综合短文，把科学与人文两条线串起来','重测英文速度并与第 1 周对比']}
+];
+var MODES = {zh:'中文版',en:'英文原版','en-switch':'改读英文（×1.7）'};
+
+var state = {ov:{}, logs:[], settings:{start:DEFAULT_START,weekly:2,checks:{}}, dbState:'connecting'};
+var ui = {open:{}, stageOpen:null, view:'plan', deferred:false};
+var db = null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return (Math.round(n*10)/10).toString()}
+function pad(n){return n<10?'0'+n:''+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseYmd(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(DEFAULT_START+'T00:00:00')}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+Math.round(n));return x}
+function ym(d){return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月'}
+function ymShort(d){return d.getFullYear()+'.'+pad(d.getMonth()+1)}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function httpsOnly(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:''}
+
+/* ---------- model ---------- */
+function allBooks(){
+  var list=[], seen={};
+  BOOKS.forEach(function(b){seen[b.id]=1;list.push(merge(b,state.ov[b.id]||{},false))});
+  Object.keys(state.ov).forEach(function(id){
+    if(seen[id])return; var o=state.ov[id]; if(!o||!o.title)return;
+    list.push(merge({id:id,title:'',author:'',info:'',link:'',stage:6,order:1000,hours:8,mode:'zh',tip:''},o,true));
+  });
+  list.sort(function(a,b){return a.stage-b.stage||a.order-b.order||(a.id<b.id?-1:1)});
+  var logged={};
+  state.logs.forEach(function(l){logged[l.bookId]=(logged[l.bookId]||0)+(+l.minutes||0)/60});
+  var cum=0, w=weekly(), start=parseYmd(state.settings.start);
+  list.forEach(function(b){
+    b.eff=b.hours*(b.mode==='en-switch'?EN_X:1);
+    b.logged=logged[b.id]||0;
+    b.doneH=b.status==='done'?b.eff:Math.min(b.eff,b.logged);
+    cum+=b.eff; b.cum=cum; b.end=addDays(start,cum/w*7);
+  });
+  return list;
+}
+function merge(base,ov,custom){
+  var b={}; for(var k in base)b[k]=base[k];
+  ['title','author','info','link','stage','order','hours','mode','note','status'].forEach(function(k){if(ov[k]!==undefined&&ov[k]!==null)b[k]=ov[k]});
+  b.status=b.status||'todo'; b.note=b.note||''; b.custom=custom; b.stage=+b.stage||1; b.hours=+b.hours||1; if(!MODES[b.mode])b.mode='zh';
+  return b;
+}
+function weekly(){var w=+state.settings.weekly;return w>0?w:2}
+
+/* ---------- persistence ---------- */
+var chains={};
+function persist(path,data){
+  if(!db){return}
+  chains[path]=(chains[path]||Promise.resolve()).then(function(){return db.doc(path).set(data)}).catch(function(e){
+    toast('保存失败：'+((e&&e.code)||'未知错误')+'。修改只保留在本页。');
+  });
+}
+function patchBook(id,patch){
+  var o={}; var cur=state.ov[id]||{}; for(var k in cur)o[k]=cur[k]; for(var j in patch)o[j]=patch[j];
+  state.ov[id]=o; render(); persist('books/'+id,o);
+}
+function saveSettings(){persist('settings/main',state.settings)}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on')},2800)}
+
+/* ---------- render ---------- */
+function requestRender(){
+  var a=document.activeElement;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.getElementById('app').contains(a)){ui.deferred=true;return}
+  render();
+}
+function render(){
+  ui.deferred=false;
+  var books=allBooks();
+  var app=document.getElementById('app');
+  var scrollY=window.scrollY;
+  app.innerHTML=mast(books)+tabs()+(ui.view==='method'?methodView():ui.view==='log'?logView(books):ui.view==='all'?allView(books):planView(books));
+  window.scrollTo(0,scrollY);
+}
+function stats(books){
+  var w=weekly(), start=parseYmd(state.settings.start), now=new Date();
+  var total=0,done=0; books.forEach(function(b){total+=b.eff;done+=b.doneH});
+  var elapsed=Math.max(0,(now-start)/(7*864e5));
+  var planned=Math.min(total,elapsed*w), diff=done-planned;
+  var base=now>start?now:start;
+  var finish=addDays(base,Math.max(0,total-done)/w*7);
+  var mon=mondayOf(now), wk=0;
+  state.logs.forEach(function(l){var d=parseYmd(l.date);if(d>=mon)wk+=(+l.minutes||0)});
+  var cur=null; books.forEach(function(b){if(!cur&&b.status==='reading')cur=b});
+  if(!cur)books.forEach(function(b){if(!cur&&b.status!=='done')cur=b});
+  return {total:total,done:done,pct:total?done/total*100:0,diff:diff,finish:finish,wk:wk,cur:cur,w:w,notStarted:now<start,start:start};
+}
+function mast(books){
+  var s=stats(books), w=s.w;
+  var diffTxt=s.notStarted?'尚未开始':(Math.abs(s.diff)<0.25?'与计划持平':(s.diff>0?'领先 '+fmt(s.diff)+' 小时':'落后 '+fmt(-s.diff)+' 小时'));
+  var diffCls=s.notStarted||Math.abs(s.diff)<0.25?'':(s.diff>0?'ahead':'behind');
+  var notice='';
+  if(state.dbState==='none')notice='<p class="notice bad">当前无法保存修改（未登录或没有写入权限）。计划可以浏览，修改不会保留。</p>';
+  else if(state.dbState==='slow')notice='<p class="notice">还没连上数据库，显示的是默认计划。连上之后会自动更新。</p>';
+  var cur=s.cur?'<p class="now">现在读：<b>《'+esc(s.cur.title)+'》</b>，已读 '+fmt(s.cur.doneH)+' / '+fmt(s.cur.eff)+' 小时，计划读到 '+ym(s.cur.end)+'。</p>':'<p class="now">书单已全部读完。</p>';
+  return '<header class="mast"><h1>六阶阅读计划</h1>'+
+   '<p class="sub">哥伦比亚核心课程书单，共 '+books.length+' 本，分六个阶段。每周 '+fmt(w)+' 小时，由易到难，英文原版逐步增加。</p>'+
+   '<div class="figs">'+
+    '<div class="fig"><div class="k">累计</div><div class="v num">'+fmt(s.done)+' <span class="d">/ '+fmt(s.total)+' 小时</span></div><div class="bar"><i style="width:'+s.pct.toFixed(1)+'%"></i></div></div>'+
+    '<div class="fig"><div class="k">本周</div><div class="v num">'+s.wk+' <span class="d">/ '+Math.round(w*60)+' 分钟</span></div><div class="bar"><i style="width:'+Math.min(100,s.wk/(w*60)*100).toFixed(1)+'%"></i></div></div>'+
+    '<div class="fig"><div class="k">相对计划</div><div class="v '+diffCls+'" style="font-size:17px;padding-top:4px">'+diffTxt+'</div></div>'+
+    '<div class="fig"><div class="k">预计读完</div><div class="v num" style="font-size:17px;padding-top:4px">'+ym(s.finish)+'</div><div class="d">按剩余时数估算</div></div>'+
+   '</div>'+cur+notice+'</header>';
+}
+function tabs(){
+  function a(v,t){return '<a href="#'+v+'"'+(ui.view===v?' aria-current="page"':'')+'>'+t+'</a>'}
+  return '<nav class="tabs" aria-label="页面">'+a('plan','计划')+a('all','全部书单')+a('log','阅读记录')+a('method','方法')+'</nav>';
+}
+
+function planView(books){
+  var w=weekly(), start=parseYmd(state.settings.start);
+  var s=stats(books);
+  if(ui.stageOpen===null){ui.stageOpen={}; ui.stageOpen[s.cur?s.cur.stage:1]=true}
+  var h='<div class="settings"><label>开始日期 <input type="date" id="set-start" value="'+esc(state.settings.start)+'"></label>'+
+        '<label>每周小时 <input type="number" id="set-weekly" min="0.5" max="40" step="0.5" value="'+esc(state.settings.weekly)+'"></label>'+
+        '<span>日期按“累计时数 ÷ 每周小时”推算。时数是粗略估计：中文约 330 字/分钟，英文约 120 词/分钟。</span></div>';
+  STAGES.forEach(function(st){
+    var list=books.filter(function(b){return b.stage===st.id});
+    var hrs=0,dn=0,cnt=0; list.forEach(function(b){hrs+=b.eff;dn+=b.doneH;if(b.status==='done')cnt++});
+    var first=list[0], last=list[list.length-1];
+    var from=first?addDays(start,(first.cum-first.eff)/w*7):start, to=last?last.end:start;
+    var open=!!ui.stageOpen[st.id];
+    h+='<section class="stage" id="stage-'+st.id+'"><button class="stage-h" data-act="stage" data-id="'+st.id+'" aria-expanded="'+open+'">'+
+       '<span class="no num">'+st.id+'</span><h2>'+esc(st.name)+'<small>'+esc(st.en)+'</small></h2>'+
+       '<span class="cnt num">'+cnt+' / '+list.length+' 本</span></button>'+
+       '<p class="stage-meta num">'+fmt(hrs)+' 小时 · 约 '+Math.round(hrs/w)+' 周 · '+ymShort(from)+' 至 '+ymShort(to)+' · 已完成 '+(hrs?Math.round(dn/hrs*100):0)+'%</p>';
+    if(open){
+      h+='<div class="stage-body"><p>'+esc(st.goal)+'</p><p><span class="lbl">英文阅读安排</span>'+esc(st.eng)+'</p>'+
+         '<span class="lbl" style="margin-top:8px">阶段复盘</span><ul class="checks">'+
+         st.check.map(function(c,i){var k=st.id+'-'+i;var on=state.settings.checks&&state.settings.checks[k];
+           return '<li><label><input type="checkbox" data-act="check" data-key="'+k+'"'+(on?' checked':'')+'> <span>'+esc(c)+'</span></label></li>'}).join('')+
+         '</ul><ul class="books">'+list.map(bookRow).join('')+'</ul></div>';
+    }
+    h+='</section>';
+  });
+  h+=addForm();
+  return h;
+}
+function statusLabel(s){return s==='done'?'读完':s==='reading'?'在读':'未读'}
+function bookRow(b){
+  var isOpen=!!ui.open[b.id];
+  var chip=b.mode==='en'?'<span class="chip en">EN 原版</span>':b.mode==='en-switch'?'<span class="chip en">改读 EN</span>':'';
+  var r='<li class="book'+(b.status==='done'?' is-done':'')+'" data-id="'+esc(b.id)+'"><div class="row">'+
+    '<button class="st '+b.status+'" data-act="cycle" data-id="'+esc(b.id)+'" aria-label="《'+esc(b.title)+'》状态：'+statusLabel(b.status)+'，点击切换">'+(b.status==='done'?'✓':'')+'</button>'+
+    '<div><button class="bk-title" data-act="toggle" data-id="'+esc(b.id)+'" aria-expanded="'+isOpen+'">《'+esc(b.title)+'》</button><div class="bk-sub">'+esc(b.author)+'</div><div class="bk-info">'+esc(b.info)+(httpsOnly(b.link)?' · <a href="'+esc(httpsOnly(b.link))+'" target="_blank" rel="noopener">豆瓣</a>':'')+'</div></div>'+
+    '<div class="bk-meta num">'+chip+'<span>'+fmt(b.eff)+' 小时</span><span>至 '+ym(b.end)+'</span></div></div>';
+  if(isOpen){
+    var id=esc(b.id), link=httpsOnly(b.link);
+    r+='<div class="panel">'+(b.tip?'<p class="tip">'+esc(b.tip)+'</p>':'')+
+      '<div class="grid">'+
+      field(id,'title','书名','<input type="text" id="f-'+id+'-title" data-f="title" data-id="'+id+'" value="'+esc(b.title)+'">')+
+      field(id,'author','作者与国别','<input type="text" id="f-'+id+'-author" data-f="author" data-id="'+id+'" value="'+esc(b.author)+'">')+
+      field(id,'info','版本信息（译者 · 出版社 · 年份 · ISBN · 原名）','<textarea rows="2" id="f-'+id+'-info" data-f="info" data-id="'+id+'">'+esc(b.info)+'</textarea>','full')+
+      field(id,'link','豆瓣链接（https 开头）','<input type="url" id="f-'+id+'-link" data-f="link" data-id="'+id+'" value="'+esc(b.link)+'">','full')+
+      field(id,'hours','预计时数（中文版）','<input type="number" min="0.5" step="0.5" id="f-'+id+'-hours" data-f="hours" data-id="'+id+'" value="'+esc(b.hours)+'">')+
+      field(id,'mode','阅读语言','<select id="f-'+id+'-mode" data-f="mode" data-id="'+id+'">'+Object.keys(MODES).map(function(m){return '<option value="'+m+'"'+(m===b.mode?' selected':'')+'>'+MODES[m]+'</option>'}).join('')+'</select>')+
+      field(id,'stage','所在阶段','<select id="f-'+id+'-stage" data-f="stage" data-id="'+id+'">'+STAGES.map(function(s){return '<option value="'+s.id+'"'+(s.id===b.stage?' selected':'')+'>阶段 '+s.id+' · '+esc(s.name)+'</option>'}).join('')+'</select>')+
+      field(id,'status','状态','<select id="f-'+id+'-status" data-f="status" data-id="'+id+'"><option value="todo"'+(b.status==='todo'?' selected':'')+'>未读</option><option value="reading"'+(b.status==='reading'?' selected':'')+'>在读</option><option value="done"'+(b.status==='done'?' selected':'')+'>读完</option></select>')+
+      field(id,'note','读书笔记 / 备注','<textarea rows="3" id="f-'+id+'-note" data-f="note" data-id="'+id+'">'+esc(b.note)+'</textarea>','full')+
+      '</div><div class="acts">'+
+      '<button class="btn pri" data-act="quicklog" data-id="'+id+'">记 30 分钟</button>'+
+      (link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">在豆瓣打开</a>':'')+
+      '<button class="btn" data-act="copy" data-id="'+id+'">复制 booklist.md 条目</button>'+
+      (b.custom?'<button class="btn danger" data-act="remove" data-id="'+id+'">删除这本书</button>':'')+
+      '</div><p class="small num">已记录 '+fmt(b.logged)+' 小时</p></div>';
+  }
+  return r+'</li>';
+}
+function field(id,k,label,input,cls){return '<label class="f '+(cls||'')+'" for="f-'+id+'-'+k+'">'+label+input+'</label>'}
+function addForm(){
+  return '<section class="sec" id="add"><h2>添加书籍</h2><p class="small">新书会放在所选阶段的末尾。豆瓣链接请从 book.douban.com 的书籍页面复制，不要手写编号。</p>'+
+   '<div class="grid">'+
+   '<label class="f" for="add-title">书名<input type="text" id="add-title"></label>'+
+   '<label class="f" for="add-author">作者与国别<input type="text" id="add-author"></label>'+
+   '<label class="f full" for="add-info">版本信息<input type="text" id="add-info" placeholder="译者 · 出版社, 年份 · ISBN · 原名"></label>'+
+   '<label class="f full" for="add-link">豆瓣链接<input type="url" id="add-link" placeholder="https://book.douban.com/subject/…/"></label>'+
+   '<label class="f" for="add-stage">阶段<select id="add-stage">'+STAGES.map(function(s){return '<option value="'+s.id+'">阶段 '+s.id+' · '+esc(s.name)+'</option>'}).join('')+'</select></label>'+
+   '<label class="f" for="add-hours">预计时数<input type="number" id="add-hours" min="0.5" step="0.5" value="8"></label>'+
+   '</div><div class="acts" style="margin-top:12px"><button class="btn pri" data-act="add">添加</button></div></section>';
+}
+
+function logView(books){
+  var w=weekly(), target=w*60, now=new Date(), mon=mondayOf(now), weeks=[], i;
+  for(i=11;i>=0;i--){var d=addDays(mon,-7*i);weeks.push({d:d,m:0})}
+  state.logs.forEach(function(l){var d=parseYmd(l.date);var idx=Math.floor((mon-mondayOf(d))/(7*864e5));if(idx>=0&&idx<12)weeks[11-idx].m+=(+l.minutes||0)});
+  var max=Math.max(target*1.3,Math.max.apply(null,weeks.map(function(x){return x.m})));
+  var chart='<div class="chart" aria-label="最近 12 周每周阅读分钟数">'+
+    '<div class="goal" style="bottom:'+(target/max*100).toFixed(1)+'%"><em>目标 '+Math.round(target)+' 分钟</em></div>'+
+    weeks.map(function(x){var hp=x.m/max*100;return '<div class="col" style="--h:'+hp.toFixed(1)+'%" title="'+ymd(x.d)+' 当周：'+x.m+' 分钟"><i style="height:'+hp.toFixed(1)+'%"></i>'+(x.m?'<span class="num">'+x.m+'</span>':'')+'</div>'}).join('')+'</div>'+
+    '<div class="xl">'+weeks.map(function(x){return '<span class="num">'+(x.d.getMonth()+1)+'/'+x.d.getDate()+'</span>'}).join('')+'</div>';
+  var cand=books.filter(function(b){return b.status!=='done'}).sort(function(a,b){return (a.status==='reading'?0:1)-(b.status==='reading'?0:1)});
+  var byId={}; books.forEach(function(b){byId[b.id]=b});
+  var opts=cand.map(function(b){return '<option value="'+esc(b.id)+'">《'+esc(b.title)+'》'+(b.status==='reading'?'（在读）':'')+'</option>'}).join('');
+  var recent=state.logs.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.ts<b.ts?1:-1)}).slice(0,20);
+  return '<section class="sec"><h2>记一次阅读</h2><div class="logform">'+
+    '<label class="f wide" for="log-book">书<select id="log-book">'+opts+'</select></label>'+
+    '<label class="f" for="log-date">日期<input type="date" id="log-date" value="'+ymd(now)+'"></label>'+
+    '<label class="f" for="log-min">分钟<input type="number" id="log-min" min="5" step="5" value="30"></label>'+
+    '<label class="f wide" for="log-note">这次读到哪里 / 一句话要点<input type="text" id="log-note"></label>'+
+    '<div><button class="btn pri" data-act="log">记录</button></div></div></section>'+
+    '<section class="sec"><h2>最近 12 周</h2>'+chart+'<p class="small">每个阅读日 30 分钟，一周 4 次，刚好是 2 小时。</p></section>'+
+    '<section class="sec"><h2>最近记录</h2>'+(recent.length?recent.map(function(l){var b=byId[l.bookId];
+      return '<div class="logrow"><span class="num">'+esc(l.date)+'</span><span>'+(b?'《'+esc(b.title)+'》':'（已删除的书）')+'</span><span class="num">'+esc(l.minutes)+' 分钟</span><button class="btn danger" data-act="unlog" data-id="'+esc(l.id)+'">撤销</button>'+(l.note?'<span class="nt small">'+esc(l.note)+'</span>':'')+'</div>'}).join(''):'<p class="small">还没有记录。在书页点“记 30 分钟”，或在这里填写。</p>')+'</section>';
+}
+
+var CATS=[['文学人文 · 古代',1,7],['文学人文 · 中世纪与早期现代',8,13],['文学人文 · 十九世纪至当代',14,22],['当代文明 · 古代与中世纪',23,29],['当代文明 · 早期现代与启蒙',30,38],['当代文明 · 革命、权利与十九世纪',39,44],['当代文明 · 二十世纪及以后',45,50],['科学前沿 Frontiers of Science',51,62]];
+function catOf(b){var n=b.id.charAt(0)==='b'?parseInt(b.id.slice(1),10):0;for(var i=0;i<CATS.length;i++)if(n>=CATS[i][1]&&n<=CATS[i][2])return CATS[i][0];return '自行添加'}
+function allView(books){
+  var mode=ui.group||'cat', groups;
+  var sorted=books.slice().sort(function(a,b){return a.id<b.id?-1:1});
+  if(mode==='cat'){
+    groups=CATS.map(function(c){return c[0]}).concat(['自行添加']).map(function(nm){return {name:nm,list:sorted.filter(function(b){return catOf(b)===nm})}});
+  } else {
+    groups=STAGES.map(function(s){return {name:'阶段 '+s.id+' · '+s.name,list:books.filter(function(b){return b.stage===s.id})}});
+  }
+  var h='<section class="sec" style="margin-top:20px"><div class="seg" role="group" aria-label="分组方式">'+
+    '<button data-act="group" data-g="cat" aria-pressed="'+(mode==='cat')+'">按来源分类</button>'+
+    '<button data-act="group" data-g="stage" aria-pressed="'+(mode==='stage')+'">按阅读阶段</button></div>'+
+    '<p class="small">共 '+books.length+' 本。“来源分类”是哥伦比亚学院核心课程官方书单的原始分类。点书名可跳到计划里的这一本。</p>';
+  groups.forEach(function(g){
+    if(!g.list.length)return;
+    var hrs=0;g.list.forEach(function(b){hrs+=b.eff});
+    h+='<h2 class="gh">'+esc(g.name)+'<small class="num">'+g.list.length+' 本 · '+fmt(hrs)+' 小时</small></h2><div class="scroll"><table class="table all-t"><tr><th>书名 / 作者</th><th>版本信息</th><th>'+(mode==='cat'?'阅读阶段':'来源分类')+'</th><th>状态</th><th>豆瓣</th></tr>'+
+    g.list.map(function(b){
+      var lk=httpsOnly(b.link);
+      var st=STAGES[b.stage-1];
+      return '<tr><td><button class="lk" data-act="goto" data-id="'+esc(b.id)+'">《'+esc(b.title)+'》</button><div class="small">'+esc(b.author)+'</div></td>'+
+        '<td class="info">'+esc(b.info)+'</td>'+
+        '<td class="small">'+(mode==='cat'?'阶段 '+b.stage+(st?' · '+esc(st.name):''):esc(catOf(b)))+'</td>'+
+        '<td class="small">'+statusLabel(b.status)+'</td>'+
+        '<td>'+(lk?'<a href="'+esc(lk)+'" target="_blank" rel="noopener">打开</a>':'')+'</td></tr>';
+    }).join('')+'</table></div>';
+  });
+  return h+'</section>';
+}
+function methodView(){
+  return '<section class="sec"><h2>每周节奏</h2>'+
+  '<p>每周 2 小时拆成 4 次，每次 30 分钟，固定在同样的时间和地点（例如“周二、周四晚饭后，周六、周日早上”）。把时间和地点提前写好，比“有空就读”更容易坚持。</p>'+
+  '<div class="scroll"><table class="table"><tr><th>时段</th><th>做什么</th></tr>'+
+  '<tr><td class="num">前 3 分钟</td><td>不看书，先回忆上次读到的内容和笔记里的要点。</td></tr>'+
+  '<tr><td class="num">中间 22–24 分钟</td><td>专注阅读。手机放到够不着的地方。英文书不查词，遇到生词先猜。</td></tr>'+
+  '<tr><td class="num">最后 3–5 分钟</td><td>合上书，用 2–3 句话写下要点，并标出下次的起点。再到“阅读记录”记一笔。</td></tr></table></div>'+
+  '<p class="small">一周有一次没读也没关系。下一周照常 4 次，不必补课。</p></section>'+
+
+  '<section class="sec"><h2>英文阅读规则</h2>'+
+  '<p>你的英文听说没有问题，缺的是读长文的经验。所以计划把难度分成三步，而不是一开始就读英文名著。</p><ol>'+
+  '<li><b>先短后长。</b>第一本英文书是篇幅短的科普（阶段 1），长篇英文要到阶段 6。每页陌生词如果超过 2–5 个（约每 100 词），说明太难，换成中文版或更短的书。</li>'+
+  '<li><b>不逐词查词。</b>只查两类词：反复出现（3 次以上）的词，和挡住整句意思的词。每次最多记 3–5 个，放进间隔重复的词本里。</li>'+
+  '<li><b>边听边读。</b>你的听力很强。有有声书的英文书，可以一边听一边看文字，这样可以不被拼读和断句拖慢。</li>'+
+  '<li><b>先建立背景再读英文。</b>阶段 1 先读中文版《脑中魅影》，再读英文的《The Brain》，就是这个用意。背景知识越多，英文越好读。</li>'+
+  '<li><b>量速度。</b>阶段 1 第 1 周读 1 页英文，记词数和用时，算出每分钟词数。之后每个阶段末重测一次。</li></ol>'+
+  '<p>在书页里把“阅读语言”改成“改读英文”，该书的预计时数会自动乘以 1.7，后面所有日期会顺延。</p></section>'+
+
+  '<section class="sec"><h2>为什么这样安排</h2>'+
+  '<div class="scroll"><table class="table"><tr><th>做法</th><th>依据</th></tr>'+
+  '<tr><td>一周拆成 4 次</td><td>分散练习（间隔效应）比一次集中学习记得更牢。</td></tr>'+
+  '<tr><td>每次结束时闭卷回忆</td><td>提取练习比重复阅读更能巩固记忆。</td></tr>'+
+  '<tr><td>难度循序渐进，不查词</td><td>读者认识约 95–98% 的词时，才能不靠词典读懂。低于这个比例，读起来会很吃力。</td></tr>'+
+  '<tr><td>多读、读得顺</td><td>大量阅读（泛读）有助于阅读流畅度和词汇增长。</td></tr>'+
+  '<tr><td>边听边读</td><td>听读同步对二语阅读理解和词汇有帮助。</td></tr>'+
+  '<tr><td>固定时间和地点</td><td>“如果……那么……”式的执行计划更容易形成习惯。</td></tr>'+
+  '<tr><td>科学、文学、思想交替</td><td>体裁交替可以降低疲劳。这一条主要出于经验，证据较弱。</td></tr></table></div>'+
+  '<p class="small">这些依据是我凭记忆概括的，对应研究大致是 Cepeda 等 2006（间隔效应）、Roediger 与 Karpicke 2006（提取练习）、Hu 与 Nation 2000 和 Schmitt 等 2011（词汇覆盖率）、Jeon 与 Day 2016（泛读元分析）、Webb 与 Chang 2012（听读同步）、Gollwitzer 1999（执行意图）。引用前请核对原文。</p></section>'+
+
+  '<section class="sec"><h2>时间是否够用</h2>'+
+  '<p>全部 62 本按估算共约 627 小时。每周 2 小时，大约需要 6 年。想缩短有三个办法：把每周时数调到 3–4 小时（在“计划”页顶部修改，日期会自动重算）；把体量大的书按“选读”处理；或者删掉暂时不想读的书。</p>'+
+  '<p class="small">每本书的时数是我按篇幅估的，没有逐本核实。读过几本之后，用自己的实际速度改写“预计时数”，整份计划会跟着校准。</p></section>'+
+
+  '<section class="sec"><h2>如何更新书籍信息</h2>'+
+  '<p>在“计划”页点开任意一本书，可以直接改书名、版本信息、豆瓣链接、时数和阶段，也可以在页面底部添加新书。点“复制 booklist.md 条目”，可以把改过的条目粘贴回你电脑上的 booklist.md。页面和书单文件是两份数据，不会自动同步。</p></section>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]'); if(!t)return;
+  var act=t.getAttribute('data-act'), id=t.getAttribute('data-id');
+  if(act==='group'){ui.group=t.getAttribute('data-g');render()}
+  else if(act==='goto'){var gb=find(id);if(gb){if(ui.stageOpen===null)ui.stageOpen={};ui.stageOpen[gb.stage]=true;ui.open[id]=true;location.hash='plan';setTimeout(function(){var el=document.querySelector('li.book[data-id="'+id+'"]');if(el)el.scrollIntoView()},60)}}
+  else if(act==='stage'){ui.stageOpen[id]=!ui.stageOpen[id];render()}
+  else if(act==='toggle'){ui.open[id]=!ui.open[id];render()}
+  else if(act==='cycle'){var b=find(id);if(b)patchBook(id,{status:b.status==='todo'?'reading':b.status==='reading'?'done':'todo'})}
+  else if(act==='quicklog'){addLog(id,ymd(new Date()),30,'')}
+  else if(act==='copy'){var b2=find(id);if(b2)copyText('- 《'+b2.title+'》 '+b2.author+' · '+b2.info+' · [豆瓣]('+b2.link+')')}
+  else if(act==='remove'){var o=state.ov[id];delete state.ov[id];render();if(db){db.doc('books/'+id).delete().catch(function(){toast('删除失败')})}}
+  else if(act==='add'){addBook()}
+  else if(act==='log'){
+    var bid=val('log-book'),m=Math.round(+val('log-min'));
+    if(!bid){toast('请先选一本书');return}
+    if(!(m>0)){toast('请填写分钟数');return}
+    addLog(bid,val('log-date')||ymd(new Date()),m,val('log-note'));
+  }
+  else if(act==='unlog'){
+    state.logs=state.logs.filter(function(l){return l.id!==id});render();
+    if(db){db.doc('log/'+id).delete().catch(function(){toast('撤销失败')})}
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='set-start'){if(t.value){state.settings.start=t.value;saveSettings();render()}return}
+  if(t.id==='set-weekly'){var w=+t.value;if(w>0){state.settings.weekly=w;saveSettings();render()}return}
+  if(t.getAttribute('data-act')==='check'){
+    var c=state.settings.checks||(state.settings.checks={});c[t.getAttribute('data-key')]=t.checked;saveSettings();return}
+  var f=t.getAttribute('data-f'); if(!f)return;
+  var id=t.getAttribute('data-id'), v=t.value;
+  if(f==='hours'){v=+v;if(!(v>0)){render();return}}
+  else if(f==='stage'){v=+v}
+  else if(f==='link'){v=v.trim();if(v&&!httpsOnly(v)){toast('链接需要以 https:// 开头');render();return}}
+  else if(f==='title'){v=v.trim();if(!v){render();return}}
+  patchBook(id,(function(){var p={};p[f]=v;return p})());
+});
+document.addEventListener('focusout',function(){setTimeout(function(){if(ui.deferred){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}},0)});
+window.addEventListener('hashchange',route);
+function route(){var h=(location.hash||'').replace('#','');ui.view=(h==='log'||h==='method'||h==='all')?h:'plan';render()}
+
+function val(id){var el=document.getElementById(id);return el?el.value.trim():''}
+function find(id){var l=allBooks();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function addLog(bookId,date,minutes,note){
+  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  var rec={id:id,bookId:bookId,date:date,minutes:minutes,note:note||'',ts:Date.now()};
+  state.logs.push(rec);
+  var b=find(bookId); if(b&&b.status==='todo')patchBook(bookId,{status:'reading'}); else render();
+  persist('log/'+id,{bookId:rec.bookId,date:rec.date,minutes:rec.minutes,note:rec.note,ts:rec.ts});
+  toast('已记录 '+minutes+' 分钟');
+}
+function addBook(){
+  var title=val('add-title'); if(!title){toast('请填写书名');return}
+  var link=val('add-link'); if(link&&!httpsOnly(link)){toast('链接需要以 https:// 开头');return}
+  var hours=+val('add-hours')||8, stage=+val('add-stage')||1;
+  var maxOrder=0;allBooks().forEach(function(b){if(b.stage===stage&&b.order>maxOrder)maxOrder=b.order});
+  var id='c'+Date.now().toString(36);
+  var o={title:title,author:val('add-author'),info:val('add-info'),link:link,stage:stage,order:Math.max(maxOrder,50)+1,hours:hours,mode:'zh',status:'todo',note:''};
+  state.ov[id]=o; ui.stageOpen[stage]=true; ui.open[id]=true; render(); persist('books/'+id,o); toast('已添加《'+title+'》');
+}
+function copyText(text){
+  function fallback(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}document.body.removeChild(ta);toast(ok?'已复制':'复制失败，请手动选择文字')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fallback)}else fallback();
+}
+
+/* ---------- data ---------- */
+function connect(){
+  var timer=setTimeout(function(){if(state.dbState==='connecting'){state.dbState='slow';requestRender()}},10000);
+  var c=window.claude;
+  if(!c||!c.use){clearTimeout(timer);state.dbState='none';requestRender();return}
+  c.use('db').then(function(d){
+    if(!d){clearTimeout(timer);state.dbState='none';requestRender();return}
+    db=d;
+    function ready(){if(state.dbState!=='ready'){clearTimeout(timer);state.dbState='ready'}}
+    function err(){clearTimeout(timer);if(state.dbState!=='ready')state.dbState='none';requestRender()}
+    d.collection('books').onSnapshot(function(s){
+      var m={};s.docs.forEach(function(x){m[x.id]=Object.assign({},x.data())});
+      state.ov=m;ready();requestRender()},err);
+    d.collection('log').onSnapshot(function(s){
+      state.logs=s.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o});
+      ready();requestRender()},err);
+    d.collection('settings').onSnapshot(function(s){
+      s.docs.forEach(function(x){if(x.id==='main'){var o=x.data();state.settings={start:o.start||DEFAULT_START,weekly:+o.weekly>0?+o.weekly:2,checks:Object.assign({},o.checks||{})}}});
+      ready();requestRender()},err);
+  },function(){clearTimeout(timer);state.dbState='none';requestRender()});
+}
+route();
+connect();
+})();
+</script>
